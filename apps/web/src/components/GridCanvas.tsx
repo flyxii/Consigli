@@ -1,9 +1,6 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import { Application, extend } from "@pixi/react";
 import { Container, Graphics } from "pixi.js";
-
-// Register classes
-extend({ Container, Graphics });
 
 interface GridCanvasProps {
   cols: number;
@@ -11,86 +8,101 @@ interface GridCanvasProps {
   cellSize: number;
 }
 
+extend({ Container, Graphics });
+
 export const GridCanvas: React.FC<GridCanvasProps> = ({
   cols,
   rows,
   cellSize,
 }) => {
-  const containerRef = useRef<Container>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const dragStart = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [position, setPosition] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
+  const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const containerDivRef = useRef<HTMLDivElement>(null);
 
   const drawGrid = useCallback(
     (g: Graphics) => {
       g.clear();
-      g.setStrokeStyle({ width: 1, color: 0xffffff, alpha: 1 });
 
+      // Draw vertical lines
       for (let x = 0; x <= cols; x++) {
         g.moveTo(x * cellSize, 0);
         g.lineTo(x * cellSize, rows * cellSize);
       }
+
+      // Draw horizontal lines
       for (let y = 0; y <= rows; y++) {
         g.moveTo(0, y * cellSize);
         g.lineTo(cols * cellSize, y * cellSize);
       }
 
-      g.stroke();
+      g.stroke({ width: 0.5, color: 0x888888, alpha: 1 });
     },
     [cols, rows, cellSize]
   );
 
+  // Add wheel event listener with passive: false
+  useEffect(() => {
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.9 : 1.1;
+      const newZoom = Math.max(0.1, Math.min(zoom * factor, 10));
+      setZoom(newZoom);
+    };
+
+    const div = containerDivRef.current;
+    if (div) {
+      div.addEventListener("wheel", handleWheel, { passive: false });
+    }
+
+    return () => {
+      if (div) {
+        div.removeEventListener("wheel", handleWheel);
+      }
+    };
+  }, [zoom]);
+
   // Drag handlers
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     setIsDragging(true);
-    dragStart.current = { x: e.clientX, y: e.clientY };
+    dragStartRef.current = { x: e.clientX, y: e.clientY };
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging || !containerRef.current) return;
+    if (!isDragging) return;
 
-    const dx = e.clientX - dragStart.current.x;
-    const dy = e.clientY - dragStart.current.y;
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
 
-    containerRef.current.x += dx;
-    containerRef.current.y += dy;
+    setPosition((prev) => ({
+      x: prev.x + dx,
+      y: prev.y + dy,
+    }));
 
-    dragStart.current = { x: e.clientX, y: e.clientY };
+    dragStartRef.current = { x: e.clientX, y: e.clientY };
   };
 
   const handlePointerUp = () => setIsDragging(false);
 
-  // Zoom handlers
-  const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const factor = e.deltaY > 0 ? 0.9 : 1.1;
-    const newZoom = Math.max(0.1, Math.min(zoom * factor, 10));
-    setZoom(newZoom);
-    if (containerRef.current) {
-      containerRef.current.scale.set(newZoom);
-    }
-  };
-
   const zoomIn = () => {
     const newZoom = Math.min(zoom * 1.1, 10);
     setZoom(newZoom);
-    if (containerRef.current) containerRef.current.scale.set(newZoom);
   };
 
   const zoomOut = () => {
     const newZoom = Math.max(zoom * 0.9, 0.1);
     setZoom(newZoom);
-    if (containerRef.current) containerRef.current.scale.set(newZoom);
   };
 
   return (
     <div
+      ref={containerDivRef}
       className="w-screen h-screen overflow-hidden"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerLeave={handlePointerUp}
-      onWheel={handleWheel}
     >
       {/* Zoom Controls */}
       <div className="absolute top-4 left-4 flex flex-col items-center gap-2 z-10">
@@ -110,13 +122,16 @@ export const GridCanvas: React.FC<GridCanvasProps> = ({
       </div>
 
       <Application
-        autoStart
         width={window.innerWidth}
         height={window.innerHeight}
         backgroundColor={0x1a1a1a}
         resolution={window.devicePixelRatio || 1}
       >
-        <pixiContainer ref={containerRef} scale={{ x: zoom, y: zoom }}>
+        <pixiContainer
+          x={position.x}
+          y={position.y}
+          scale={{ x: zoom, y: zoom }}
+        >
           <pixiGraphics draw={drawGrid} />
         </pixiContainer>
       </Application>
