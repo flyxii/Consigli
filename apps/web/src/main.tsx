@@ -1,12 +1,10 @@
 import { createRoot } from "react-dom/client";
 import "./style.css";
-import MyComponent from "./App";
+import { GridCanvas } from "./components/GridCanvas";
 
 const App = () => (
   <div>
-    <div className="mt-8">
-      <MyComponent />
-    </div>
+    <GridCanvas cols={30} rows={20} cellSize={50} />
   </div>
 );
 
