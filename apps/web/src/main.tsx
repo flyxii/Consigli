@@ -4,7 +4,7 @@ import { GridCanvas } from "./components/GridCanvas";
 
 const App = () => (
   <div>
-    <GridCanvas cols={20} rows={20} cellSize={25} />
+    <GridCanvas cols={20} rows={20} cellSize={40} />
   </div>
 );
 
