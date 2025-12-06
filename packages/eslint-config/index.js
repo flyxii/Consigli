@@ -48,6 +48,7 @@ export const config = [
       "react/react-in-jsx-scope": "off",
       "react/no-unused-prop-types": "error",
       "react/no-unescaped-entities": "off",
+      "react/prop-types": "off",
       "tseslint/no-explicit-any": "error",
       "tseslint/explicit-function-return-type": "off",
       "import/first": "error",
