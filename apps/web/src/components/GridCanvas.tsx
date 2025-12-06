@@ -1,4 +1,4 @@
-/* eslint-disable tseslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable react/no-unknown-property */
 import React, { useCallback, useState, useEffect, useRef } from "react";
 import { Application, extend } from "@pixi/react";
@@ -301,7 +301,6 @@ export const GridCanvas: React.FC<GridCanvasProps> = ({
                 y={centerY}
                 eventMode="static"
                 cursor="pointer"
-                interactive={true}
                 hitArea={new Circle(0, 0, r)}
                 onPointerEnter={() => {
                   if (!draggingCircleRef.current) {
@@ -312,9 +311,7 @@ export const GridCanvas: React.FC<GridCanvasProps> = ({
                   setHoveredId(null);
                 }}
                 onPointerDown={(e: {
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   data: { getLocalPosition: (arg0: any) => any };
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   currentTarget: { parent: any };
                   stopPropagation: () => void;
                 }) => {
