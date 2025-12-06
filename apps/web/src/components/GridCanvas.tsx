@@ -50,6 +50,28 @@ export const GridCanvas: React.FC<GridCanvasProps> = ({
   const drawGrid = useCallback(
     (g: Graphics) => {
       g.clear();
+
+      // Draw invalid cells first
+      invalidCells.forEach(({ x, y }) => {
+        g.rect(x * cellSize, y * cellSize, cellSize, cellSize).fill({
+          color: 0x444444,
+          alpha: 0.5,
+        });
+
+        // Draw cross in invalid cell
+        const centerX = x * cellSize + cellSize / 2;
+        const centerY = y * cellSize + cellSize / 2;
+        const crossSize = cellSize / 3;
+
+        g.setStrokeStyle({ width: 2, color: 0x666666 });
+        g.moveTo(centerX - crossSize, centerY - crossSize);
+        g.lineTo(centerX + crossSize, centerY + crossSize);
+        g.moveTo(centerX + crossSize, centerY - crossSize);
+        g.lineTo(centerX - crossSize, centerY + crossSize);
+        g.stroke();
+      });
+
+      // Draw grid lines
       g.setStrokeStyle({ width: 0.5, color: 0x888888 });
 
       for (let x = 0; x <= cols; x++) {
@@ -64,7 +86,7 @@ export const GridCanvas: React.FC<GridCanvasProps> = ({
 
       g.stroke();
     },
-    [cols, rows, cellSize]
+    [invalidCells, cellSize, cols, rows]
   );
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
