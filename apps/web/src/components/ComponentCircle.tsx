@@ -76,9 +76,8 @@ export const ComponentCircle: React.FC<ComponentCircleProps> = ({
       onPointerEnter={() => !draggingCircleRef.current && setHoveredId(c.id)}
       onPointerLeave={() => setHoveredId(null)}
       onPointerDown={(e: FederatedPointerEvent) => {
-        e.stopPropagation();
-
         if (!e.currentTarget?.parent) return;
+
         const local = e.data.getLocalPosition(e.currentTarget?.parent);
 
         setClickedId(c.id);
