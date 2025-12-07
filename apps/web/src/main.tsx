@@ -5,8 +5,8 @@ import { GridCanvas } from "./components/GridCanvas";
 const App = () => (
   <div>
     <GridCanvas
-      cols={20}
-      rows={20}
+      cols={100}
+      rows={100}
       cellSize={40}
       invalidCells={[
         { x: 1, y: 0 },

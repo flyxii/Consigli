@@ -1,32 +1,60 @@
-# `Turborepo` Vite starter
+# Consigli Take Home Test
 
-This is a community-maintained example. If you experience a problem, please submit a pull request with a fix. GitHub Issues will be closed.
+Interactive ceiling grid editor with drag & drop components (Lights, Air Supply, Air Return, Smoke Detectors), grid panning, zoom, and invalid cell visualization. Handles 1000x1000 grids efficiently via PixiJS GPU acceleration.
 
-## Using this example
+## Features Implemented
 
-Run the following command:
+- Components: Add/Drag/Remove Lights, Air Supply, Air Return, Smoke Detectors
+- Drag & Drop: Snap to grid cells
+- Grid Panning: Drag to pan entire grid
+- Zoom: Mouse wheel + buttons (0.1x - 10x)
+- Invalid Cells: Gray cells with X marks
+- Performance: Handles 1000x1000 grids (PixiJS GPU rendering)
 
-```sh
-npx create-turbo@latest -e with-vite-react
+## Tech Stack
+
+- Turborepo
+- React 19 + Vite
+- TypeScript
+- TailwindCSS
+- Shadcn
+- PixiJS
+- Lodash
+
+## Prerequisites
+
+The node and pnpm version used to build this project
+
+```bash
+Node v23.11.0
+pnpm v9.0.0
 ```
 
-## What's inside?
+## Getting Start
 
-This Turborepo includes the following packages and apps:
+Install dependencies:
 
-### Apps and Packages
+```bash
+pnpm install
+```
 
-- `web`: react [vite](https://vitejs.dev) ts app
-- `@repo/ui`: a stub component library shared by `web` application
-- `@repo/eslint-config`: shared `eslint` configurations
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+Run the development server:
 
-Each package and app is 100% [TypeScript](https://www.typescriptlang.org/).
+```bash
+pnpm dev
+```
 
-### Utilities
+Dev server will run at http://localhost:5173/
 
-This Turborepo has some additional tools already setup for you:
+## Available Scripts
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+- pnpm dev - Start development server
+- pnpm lint - Run ESLint
+- pnpm tsCheck - Run TypeScript type checking
+
+### Future Enhancements
+
+- Ruler for 0.6m scale visualization
+- Auto-center viewport on load
+- Unit/E2E tests (Vitest/Playwright)
+- Enhanced component graphics
